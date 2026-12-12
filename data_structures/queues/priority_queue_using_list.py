@@ -77,24 +77,57 @@ class FixedPriorityQueue:
         """
         Add an element to a queue based on its priority.
         If the priority is invalid ValueError is raised.
-        If the queue is full an OverFlowError is raised.
+        If the queue is full an OverflowError is raised.
+
+        >>> tasks = FixedPriorityQueue()
+        >>> tasks.enqueue(-1, 42)
+        Traceback (most recent call last):
+            ...
+        ValueError: Valid priorities are 0, 1, and 2
+        >>> tasks.enqueue(3, 42)
+        Traceback (most recent call last):
+            ...
+        ValueError: Valid priorities are 0, 1, and 2
+        >>> tasks.queues
+        [[], [], []]
         """
-        try:
-            if len(self.queues[priority]) >= 100:
-                raise OverflowError("Maximum queue size is 100")
-            self.queues[priority].append(data)
-        except IndexError:
+        if not 0 <= priority < len(self.queues):
             raise ValueError("Valid priorities are 0, 1, and 2")
+        if len(self.queues[priority]) >= 100:
+            raise OverflowError("Maximum queue size is 100")
+        self.queues[priority].append(data)
+
+    def _next_queue(self) -> list[int]:
+        for queue in self.queues:
+            if queue:
+                return queue
+        raise UnderFlowError("All queues are empty")
+
+    def peek(self) -> int:
+        """
+        Return the next task without removing it.
+
+        >>> tasks = FixedPriorityQueue()
+        >>> tasks.enqueue(2, 30)
+        >>> tasks.enqueue(0, 10)
+        >>> tasks.enqueue(0, 20)
+        >>> tasks.peek(), tasks.peek(), tasks.dequeue()
+        (10, 10, 10)
+        >>> tasks.peek()
+        20
+        >>> FixedPriorityQueue().peek()
+        Traceback (most recent call last):
+            ...
+        data_structures.queues.priority_queue_using_list.UnderFlowError: All queues are empty
+        """  # noqa: E501
+        return self._next_queue()[0]
 
     def dequeue(self) -> int:
         """
         Return the highest priority element in FIFO order.
         If the queue is empty then an under flow exception is raised.
         """
-        for queue in self.queues:
-            if queue:
-                return queue.pop(0)
-        raise UnderFlowError("All queues are empty")
+        return self._next_queue().pop(0)
 
     def __str__(self) -> str:
         return "\n".join(f"Priority {i}: {q}" for i, q in enumerate(self.queues))
